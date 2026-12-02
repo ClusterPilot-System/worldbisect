@@ -173,8 +173,27 @@ def load(path):
             raise ValueError('non-finite JSON number')
         return number
 
+    raw = path.read_text()
+    depth = 0
+    quoted = escaped = False
+    for char in raw:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif char == '\\':
+                escaped = True
+            elif char == '"':
+                quoted = False
+        elif char == '"':
+            quoted = True
+        elif char in '[{':
+            depth += 1
+            if depth > 128:
+                raise ValueError('invalid JSON nesting')
+        elif char in ']}':
+            depth -= 1
     try:
-        return json.loads(path.read_text(), object_pairs_hook=unique_keys,
+        return json.loads(raw, object_pairs_hook=unique_keys,
                           parse_constant=reject_nonfinite, parse_float=finite_float)
     except RecursionError as error:
         raise ValueError('invalid JSON nesting') from error
