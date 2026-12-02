@@ -124,6 +124,11 @@ class SnapshotTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'invalid JSON nesting'):
             b.load(path)
 
+    def test_load_ignores_brackets_inside_json_strings(self):
+        path = self.root / 'brackets-in-string.json'
+        path.write_text(json.dumps({'text': '[' * 10000 + '\\"' + ']' * 10000}))
+        self.assertEqual(len(b.load(path)['text']), 20002)
+
     def test_excessively_nested_baseline_reports_invalid(self):
         (self.root / 'download').mkdir()
         (self.root / 'download' / 'baseline.json').write_text('[' * 10000 + '0' + ']' * 10000)
