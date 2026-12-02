@@ -118,6 +118,23 @@ class SnapshotTests(unittest.TestCase):
         with self.assertRaises(UnicodeError):
             b.load(path)
 
+    def test_load_rejects_excessive_json_nesting(self):
+        path = self.root / 'deeply-nested.json'
+        path.write_text('[' * 10000 + '0' + ']' * 10000)
+        with self.assertRaisesRegex(ValueError, 'invalid JSON nesting'):
+            b.load(path)
+
+    def test_excessively_nested_baseline_reports_invalid(self):
+        (self.root / 'download').mkdir()
+        (self.root / 'download' / 'baseline.json').write_text('[' * 10000 + '0' + ']' * 10000)
+        b.save(self.root / 'state.json', {'status': 'BASELINE_MISSING',
+                                           'command_exit': 1, 'contract': self.contract})
+        with patch.dict(os.environ, {'BASELINE_LOOKUP': 'success', 'BASELINE_RUN_ID': '42',
+                                     'BASELINE_SHA': 'abc'}):
+            b.diagnose(self.root)
+        self.assertEqual(b.load(self.root / 'state.json')['status'], 'BASELINE_INVALID')
+        self.assertEqual(b.load(self.root / 'state.json')['command_exit'], 1)
+
     def test_save_does_not_write_nonfinite_json_numbers(self):
         path = self.root / 'nonfinite-output.json'
         for value in [float('nan'), float('inf'), float('-inf')]:
