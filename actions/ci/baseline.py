@@ -173,8 +173,11 @@ def load(path):
             raise ValueError('non-finite JSON number')
         return number
 
-    return json.loads(path.read_text(), object_pairs_hook=unique_keys,
-                      parse_constant=reject_nonfinite, parse_float=finite_float)
+    try:
+        return json.loads(path.read_text(), object_pairs_hook=unique_keys,
+                          parse_constant=reject_nonfinite, parse_float=finite_float)
+    except RecursionError as error:
+        raise ValueError('invalid JSON nesting') from error
 
 
 def save(path, document):
