@@ -124,7 +124,8 @@ func writeCommandHelp(command string, stdout io.Writer) error {
 		fmt.Fprintln(stdout, "  --format text|markdown|json|junit|sarif")
 		fmt.Fprintln(stdout, "  --fail-on never|proven|supported|correlated|any")
 	case "export":
-		fmt.Fprintln(stdout, "Usage: worldbisect export [options] <entity-id>")
+		fmt.Fprintln(stdout, "Usage: worldbisect export --output PATH <entity-id>")
+		fmt.Fprintln(stdout, "       worldbisect export --analysis ID [--preview | --output PATH --confirm]")
 		fmt.Fprintln(stdout, "  --output PATH          required capture bundle output")
 		fmt.Fprintln(stdout, "  --analysis ID          export a redacted diagnostic handoff instead")
 		fmt.Fprintln(stdout, "  --preview              show redaction preview without writing a handoff")
