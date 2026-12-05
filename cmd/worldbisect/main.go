@@ -116,16 +116,44 @@ func writeCommandHelp(command string, stdout io.Writer) error {
 		fmt.Fprintln(stdout, "  --workspace PATH       workspace root (default: current directory)")
 	case "compare":
 		fmt.Fprintln(stdout, "Usage: worldbisect compare [options] -- command [args...]")
-		fmt.Fprintln(stdout, "  --format text|json|junit|sarif")
+		fmt.Fprintln(stdout, "  --good ID --bad ID      capture IDs or bundles to compare")
+		fmt.Fprintln(stdout, "  --format text|markdown|json|junit|sarif")
 		fmt.Fprintln(stdout, "  --fail-on never|proven|supported|correlated|any")
 	case "explain":
 		fmt.Fprintln(stdout, "Usage: worldbisect explain [options] <analysis-id>")
+		fmt.Fprintln(stdout, "  --format text|markdown|json|junit|sarif")
+		fmt.Fprintln(stdout, "  --fail-on never|proven|supported|correlated|any")
+	case "export":
+		fmt.Fprintln(stdout, "Usage: worldbisect export [options] <entity-id>")
+		fmt.Fprintln(stdout, "  --output PATH          required capture bundle output")
+		fmt.Fprintln(stdout, "  --analysis ID          export a redacted diagnostic handoff instead")
+		fmt.Fprintln(stdout, "  --preview              show redaction preview without writing a handoff")
+		fmt.Fprintln(stdout, "  --confirm              confirm handoff after reviewing the preview")
+	case "handoff":
+		fmt.Fprintln(stdout, "Usage: worldbisect handoff [options] --analysis <analysis-id>")
+		fmt.Fprintln(stdout, "  --preview              show redaction preview; --output may be omitted")
+		fmt.Fprintln(stdout, "  --output PATH --confirm  write a reviewed diagnostic handoff")
+	case "import":
+		fmt.Fprintln(stdout, "Usage: worldbisect import [options] <bundle.wcap|bundle.wdiag>")
+		fmt.Fprintln(stdout, "  --certificate-output PATH  save an imported diagnostic certificate")
+	case "verify":
+		fmt.Fprintln(stdout, "Usage: worldbisect verify [options] <certificate.json>")
+		fmt.Fprintln(stdout, "  --public-key PATH      public key for certificate verification")
+	case "audit":
+		fmt.Fprintln(stdout, "Usage: worldbisect audit [options]")
+		fmt.Fprintln(stdout, "  --store PATH           store directory to verify")
 	case "doctor":
 		fmt.Fprintln(stdout, "Usage: worldbisect doctor [options]")
+		fmt.Fprintln(stdout, "  --store PATH           store directory to inspect")
+	case "serve":
+		fmt.Fprintln(stdout, "Usage: worldbisect serve [options]")
+		fmt.Fprintln(stdout, "  --config PATH          configuration file")
+		fmt.Fprintln(stdout, "  --listen ADDRESS       listen address override")
+		fmt.Fprintln(stdout, "  --store PATH           store directory without --config")
 	case "version":
 		fmt.Fprintln(stdout, "Usage: worldbisect version")
 	default:
-		fmt.Fprint(stdout, usageText)
+		return fmt.Errorf("unknown command %q", command)
 	}
 	return nil
 }
