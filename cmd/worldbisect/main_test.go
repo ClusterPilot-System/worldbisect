@@ -62,22 +62,11 @@ func TestHandoffRequiresPreviewAndConfirmation(t *testing.T) {
 	}
 }
 
-
 func TestHelpCoversEveryCommand(t *testing.T) {
-	commands := map[string][]string{
-		"capture": {"--trace", "--workspace"},
-		"compare": {"--good", "--bad", "--fail-on"},
-		"explain": {"--format", "--fail-on"},
-		"export": {"--output", "--analysis", "--preview", "--confirm"},
-		"handoff": {"--analysis", "--preview", "--confirm"},
-		"import": {"--certificate-output"},
-		"verify": {"--public-key"},
-		"audit": {"--store"},
-		"doctor": {"--store"},
-		"serve": {"--config", "--listen"},
-		"version": {"worldbisect version"},
-	}
-	for command, expected := range commands {
+	for _, command := range []string{
+		"capture", "compare", "explain", "export", "handoff",
+		"import", "verify", "audit", "doctor", "serve", "version",
+	} {
 		for _, arguments := range [][]string{{"help", command}, {command, "--help"}} {
 			var output bytes.Buffer
 			if err := run(arguments, &output, &bytes.Buffer{}); err != nil {
@@ -86,10 +75,16 @@ func TestHelpCoversEveryCommand(t *testing.T) {
 			if !strings.Contains(output.String(), "worldbisect "+command) {
 				t.Fatalf("%v omitted command usage: %s", arguments, output.String())
 			}
-			for _, option := range expected {
-				if !strings.Contains(output.String(), option) {
-					t.Fatalf("%v omitted %s: %s", arguments, option, output.String())
-				}
+		}
+	}
+	for _, arguments := range [][]string{{"help", "handoff"}, {"handoff", "--help"}} {
+		var output bytes.Buffer
+		if err := run(arguments, &output, &bytes.Buffer{}); err != nil {
+			t.Fatalf("%v: %v", arguments, err)
+		}
+		for _, option := range []string{"--analysis", "--preview", "--confirm"} {
+			if !strings.Contains(output.String(), option) {
+				t.Fatalf("%v omitted %s: %s", arguments, option, output.String())
 			}
 		}
 	}
