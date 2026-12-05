@@ -62,6 +62,44 @@ func TestHandoffRequiresPreviewAndConfirmation(t *testing.T) {
 	}
 }
 
+func TestHelpCoversEveryCommand(t *testing.T) {
+	for _, command := range []string{
+		"capture", "compare", "explain", "export", "handoff",
+		"import", "verify", "audit", "doctor", "serve", "version",
+	} {
+		for _, arguments := range [][]string{{"help", command}, {command, "--help"}} {
+			var output bytes.Buffer
+			if err := run(arguments, &output, &bytes.Buffer{}); err != nil {
+				t.Fatalf("%v: %v", arguments, err)
+			}
+			if !strings.Contains(output.String(), "worldbisect "+command) {
+				t.Fatalf("%v omitted command usage: %s", arguments, output.String())
+			}
+		}
+	}
+	for _, arguments := range [][]string{{"help", "handoff"}, {"handoff", "--help"}} {
+		var output bytes.Buffer
+		if err := run(arguments, &output, &bytes.Buffer{}); err != nil {
+			t.Fatalf("%v: %v", arguments, err)
+		}
+		for _, option := range []string{"--analysis", "--preview", "--confirm"} {
+			if !strings.Contains(output.String(), option) {
+				t.Fatalf("%v omitted %s: %s", arguments, option, output.String())
+			}
+		}
+	}
+}
+
+func TestHelpRejectsUnknownCommand(t *testing.T) {
+	var output bytes.Buffer
+	if err := run([]string{"help", "unknown"}, &output, &bytes.Buffer{}); err == nil {
+		t.Fatal("unknown help command succeeded")
+	}
+	if output.Len() != 0 {
+		t.Fatalf("unknown command printed general usage: %s", output.String())
+	}
+}
+
 func TestHelpAliasesPrintUsage(t *testing.T) {
 	for _, arguments := range [][]string{{"--help"}, {"-h"}, {"help", "capture"}, {"capture", "--help"}} {
 		var output bytes.Buffer
