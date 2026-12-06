@@ -11,6 +11,7 @@ import (
 
 	"github.com/ClusterPilot-System/worldbisect/internal/artifact"
 	"github.com/ClusterPilot-System/worldbisect/internal/model"
+	"github.com/ClusterPilot-System/worldbisect/internal/report"
 	"github.com/ClusterPilot-System/worldbisect/internal/store"
 )
 
@@ -100,6 +101,43 @@ func TestCaptureAndCompareRejectArgumentsBeforeSeparator(t *testing.T) {
 		if output.Len() != 0 {
 			t.Fatalf("%s printed output before rejecting a stray argument: %s", command, output.String())
 		}
+	}
+}
+
+func TestInvalidOutputOptionsFailBeforeSideEffects(t *testing.T) {
+	tests := []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"capture format", []string{"capture", "--format", "xml", "--", "true"}, "unsupported capture format"},
+		{"compare format", []string{"compare", "--format", "xml", "--", "true"}, "unsupported analysis format"},
+		{"compare fail-on", []string{"compare", "--fail-on", "unknown", "--", "true"}, "unsupported --fail-on value"},
+		{"explain format", []string{"explain", "--format", "xml", "missing"}, "unsupported analysis format"},
+		{"explain fail-on", []string{"explain", "--fail-on", "unknown", "missing"}, "unsupported --fail-on value"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var output bytes.Buffer
+			err := run(tt.args, &output, &bytes.Buffer{})
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("want %q, got %v", tt.want, err)
+			}
+			if output.Len() != 0 {
+				t.Fatalf("printed output before rejecting options: %s", output.String())
+			}
+		})
+	}
+}
+
+func TestFinishAnalysisRejectsInvalidPolicyBeforeOutput(t *testing.T) {
+	var output bytes.Buffer
+	err := finishAnalysis(&output, &model.Analysis{Status: model.StatusUnproven}, "text", report.OutputLinks{}, "unknown")
+	if err == nil || !strings.Contains(err.Error(), "unsupported --fail-on value") {
+		t.Fatalf("invalid policy was accepted: %v", err)
+	}
+	if output.Len() != 0 {
+		t.Fatalf("printed a report before rejecting policy: %s", output.String())
 	}
 }
 
