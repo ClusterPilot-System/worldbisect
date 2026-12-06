@@ -23,7 +23,7 @@ def validate(env):
         if env.get("INPUT_FAIL_ON", "never") != "never":
             raise ValueError("fail-on applies to compare mode; CI mode always preserves the check failure")
     else:
-        if env.get("INPUT_FAIL_ON", "never") not in ("never", "proven", "supported", "correlated", "any"):
+        if (env.get("INPUT_FAIL_ON") or "never") not in ("never", "proven", "supported", "correlated", "any"):
             raise ValueError("unsupported fail-on policy")
         if files:
             raise ValueError("files requires mode=ci; compare mode uses two explicit workspaces")
