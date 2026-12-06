@@ -206,6 +206,9 @@ func runCapture(args []string, stdout io.Writer) error {
 	if err := set.Parse(flags); err != nil {
 		return err
 	}
+	if set.NArg() != 0 {
+		return errors.New("capture does not accept positional arguments before --")
+	}
 	if *traceMode != "auto" && *traceMode != "on" && *traceMode != "off" {
 		return fmt.Errorf("unsupported --trace value %q (use auto, on, or off)", *traceMode)
 	}
@@ -280,6 +283,9 @@ func runCompare(args []string, stdout, stderr io.Writer) error {
 	failOn := set.String("fail-on", "never", "exit 1 for never, proven, supported, correlated, or any")
 	if err := set.Parse(flags); err != nil {
 		return err
+	}
+	if set.NArg() != 0 {
+		return errors.New("compare does not accept positional arguments before --")
 	}
 	if *good == "" || *bad == "" {
 		return errors.New("--good and --bad are required")
