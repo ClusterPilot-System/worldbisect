@@ -212,6 +212,9 @@ func runCapture(args []string, stdout io.Writer) error {
 	if *traceMode != "auto" && *traceMode != "on" && *traceMode != "off" {
 		return fmt.Errorf("unsupported --trace value %q (use auto, on, or off)", *traceMode)
 	}
+	if *format != "text" && *format != "json" {
+		return fmt.Errorf("unsupported capture format %q (use text or json)", *format)
+	}
 	root, err := filepath.Abs(*workspace)
 	if err != nil {
 		return err
@@ -286,6 +289,9 @@ func runCompare(args []string, stdout, stderr io.Writer) error {
 	}
 	if set.NArg() != 0 {
 		return errors.New("compare does not accept positional arguments before --")
+	}
+	if err := validateAnalysisOutput(*format, *failOn); err != nil {
+		return err
 	}
 	if *good == "" || *bad == "" {
 		return errors.New("--good and --bad are required")
@@ -370,6 +376,9 @@ func runExplain(args []string, stdout io.Writer) error {
 	if set.NArg() != 1 {
 		return errors.New("analysis ID is required")
 	}
+	if err := validateAnalysisOutput(*format, *failOn); err != nil {
+		return err
+	}
 	dataStore, err := openStore(*storePath)
 	if err != nil {
 		return err
@@ -381,12 +390,22 @@ func runExplain(args []string, stdout io.Writer) error {
 	return finishAnalysis(stdout, analysis, *format, report.OutputLinks{ReportURL: *reportURL, BundleURL: *bundleURL}, *failOn)
 }
 
+func validateAnalysisOutput(format, failOn string) error {
+	switch format {
+	case "text", "markdown", "json", "junit", "sarif":
+	default:
+		return fmt.Errorf("unsupported analysis format %q (use text, markdown, json, junit, or sarif)", format)
+	}
+	_, err := report.ShouldFail(model.StatusUnproven, failOn)
+	return err
+}
+
 func finishAnalysis(stdout io.Writer, analysis *model.Analysis, format string, links report.OutputLinks, failOn string) error {
-	if err := writeAnalysis(stdout, analysis, format, links); err != nil {
+	if err := validateAnalysisOutput(format, failOn); err != nil {
 		return err
 	}
-	fails, err := report.ShouldFail(analysis.Status, failOn)
-	if err != nil {
+	fails, _ := report.ShouldFail(analysis.Status, failOn)
+	if err := writeAnalysis(stdout, analysis, format, links); err != nil {
 		return err
 	}
 	if fails {
