@@ -404,7 +404,10 @@ func finishAnalysis(stdout io.Writer, analysis *model.Analysis, format string, l
 	if err := validateAnalysisOutput(format, failOn); err != nil {
 		return err
 	}
-	fails, _ := report.ShouldFail(analysis.Status, failOn)
+	fails, err := report.ShouldFail(analysis.Status, failOn)
+	if err != nil {
+		return err
+	}
 	if err := writeAnalysis(stdout, analysis, format, links); err != nil {
 		return err
 	}
