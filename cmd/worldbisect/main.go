@@ -568,6 +568,9 @@ func runAudit(args []string, stdout io.Writer) error {
 	if err := set.Parse(args); err != nil {
 		return err
 	}
+	if set.NArg() != 0 {
+		return errors.New("audit does not accept positional arguments")
+	}
 	dataStore, err := openStore(*storePath)
 	if err != nil {
 		return err
@@ -585,6 +588,9 @@ func runDoctor(args []string, stdout io.Writer) error {
 	storePath := set.String("store", defaultStore(), "store directory")
 	if err := set.Parse(args); err != nil {
 		return err
+	}
+	if set.NArg() != 0 {
+		return errors.New("doctor does not accept positional arguments")
 	}
 	checks := []map[string]any{
 		{"name": "platform", "ok": runtime.GOOS == "linux", "value": runtime.GOOS + "/" + runtime.GOARCH},
@@ -624,6 +630,9 @@ func runServe(args []string, stdout, stderr io.Writer) error {
 	storePath := set.String("store", defaultStore(), "store directory")
 	if err := set.Parse(args); err != nil {
 		return err
+	}
+	if set.NArg() != 0 {
+		return errors.New("serve does not accept positional arguments")
 	}
 	cfg := config.Default()
 	if *configPath != "" {
