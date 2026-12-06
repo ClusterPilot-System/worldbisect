@@ -90,6 +90,19 @@ func TestHelpCoversEveryCommand(t *testing.T) {
 	}
 }
 
+func TestCaptureAndCompareRejectArgumentsBeforeSeparator(t *testing.T) {
+	for _, command := range []string{"capture", "compare"} {
+		var output bytes.Buffer
+		err := run([]string{command, "unexpected", "--", "true"}, &output, &bytes.Buffer{})
+		if err == nil || !strings.Contains(err.Error(), "does not accept positional arguments before --") {
+			t.Fatalf("%s accepted a stray argument before --: %v", command, err)
+		}
+		if output.Len() != 0 {
+			t.Fatalf("%s printed output before rejecting a stray argument: %s", command, output.String())
+		}
+	}
+}
+
 func TestCommandsRejectUnexpectedPositionalArguments(t *testing.T) {
 	for _, command := range []string{"audit", "doctor", "serve"} {
 		var output bytes.Buffer
