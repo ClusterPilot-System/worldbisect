@@ -40,7 +40,12 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 		flags := flag.NewFlagSet("init", flag.ContinueOnError)
 		flags.SetOutput(errOut)
 		configPath := flags.String("config", "hub.json", "private configuration file to create")
-		if err := flags.Parse(args[1:]); err != nil { if errors.Is(err, flag.ErrHelp) { return nil }; return err }
+		if err := flags.Parse(args[1:]); err != nil {
+			if errors.Is(err, flag.ErrHelp) {
+				return nil
+			}
+			return err
+		}
 		if flags.NArg() != 0 {
 			return errors.New("unexpected init arguments")
 		}
@@ -59,7 +64,12 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 		workspace := flags.String("workspace", "default", "workspace membership")
 		role := flags.String("role", "viewer", "membership role: viewer, editor or publisher")
 		expires := flags.Duration("expires-in", 30*24*time.Hour, "credential lifetime, maximum 8760h; 0 disables expiry")
-		if err := flags.Parse(args[1:]); err != nil { if errors.Is(err, flag.ErrHelp) { return nil }; return err }
+		if err := flags.Parse(args[1:]); err != nil {
+			if errors.Is(err, flag.ErrHelp) {
+				return nil
+			}
+			return err
+		}
 		if flags.NArg() != 0 {
 			return errors.New("unexpected credential arguments")
 		}
@@ -74,7 +84,12 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 		flags.SetOutput(errOut)
 		auditDir := flags.String("audit-dir", "hub-data.audit", "stopped server's private audit directory")
 		expected := flags.String("expected-head", "", "optional externally recorded exact head SHA-256")
-		if err := flags.Parse(args[1:]); err != nil { if errors.Is(err, flag.ErrHelp) { return nil }; return err }
+		if err := flags.Parse(args[1:]); err != nil {
+			if errors.Is(err, flag.ErrHelp) {
+				return nil
+			}
+			return err
+		}
 		if flags.NArg() != 0 {
 			return errors.New("unexpected audit-verify arguments")
 		}
@@ -91,7 +106,12 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 		auditDir := flags.String("audit-dir", "", "private audit directory; defaults to data path plus .audit")
 		listen := flags.String("listen", "127.0.0.1:8090", "listen address; remote access requires a trusted TLS reverse proxy")
 		allowRemote := flags.Bool("allow-remote-listen", false, "explicitly allow a non-loopback listener behind a trusted TLS reverse proxy")
-		if err := flags.Parse(args[1:]); err != nil { if errors.Is(err, flag.ErrHelp) { return nil }; return err }
+		if err := flags.Parse(args[1:]); err != nil {
+			if errors.Is(err, flag.ErrHelp) {
+				return nil
+			}
+			return err
+		}
 		if flags.NArg() != 0 {
 			return errors.New("unexpected serve arguments")
 		}
