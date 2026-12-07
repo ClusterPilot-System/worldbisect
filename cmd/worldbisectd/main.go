@@ -33,7 +33,7 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer) error {
-	if len(args) == 0 {
+	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" {
 		fmt.Fprintln(stdout, "usage: worldbisectd init|run|version")
 		return nil
 	}
@@ -58,6 +58,12 @@ func runInit(args []string, stdout io.Writer) error {
 	listen := set.String("listen", "127.0.0.1:8787", "listen address")
 	force := set.Bool("force", false, "replace existing configuration")
 	if err := set.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			fmt.Fprintln(stdout, "Usage: worldbisectd init [options]")
+			set.SetOutput(stdout)
+			set.PrintDefaults()
+			return nil
+		}
 		return err
 	}
 	if _, err := os.Stat(*configPath); err == nil && !*force {
@@ -102,6 +108,12 @@ func runServer(args []string, stdout, stderr io.Writer) error {
 	set.SetOutput(io.Discard)
 	configPath := set.String("config", "/etc/worldbisect/config.json", "configuration file")
 	if err := set.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			fmt.Fprintln(stdout, "Usage: worldbisectd run [options]")
+			set.SetOutput(stdout)
+			set.PrintDefaults()
+			return nil
+		}
 		return err
 	}
 	cfg, err := config.Load(*configPath)
