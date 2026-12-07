@@ -32,6 +32,9 @@ func main() {
 
 func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
+		if len(args) > 1 {
+			return errors.New("unexpected help arguments")
+		}
 		fmt.Fprintln(out, "Experimental WorldBisect team report hub (Linux, summaries only).\nUsage:\n  worldbisect-hub init --config hub.json\n  worldbisect-hub credential --config hub.json --subject alice --role viewer\n  worldbisect-hub audit-verify --audit-dir hub-data.audit\n  worldbisect-hub serve --config hub.json --data hub-data --listen 127.0.0.1:8090\nFor remote access use a trusted TLS reverse proxy. This service does not execute or verify analyses.")
 		return nil
 	}
