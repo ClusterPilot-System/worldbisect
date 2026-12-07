@@ -47,8 +47,7 @@ func TestInitWritesHashedTokenOnly(t *testing.T) {
 	if info.Mode().Perm() != 0o600 {
 		t.Fatalf("config mode = %o", info.Mode().Perm())
 	}
-
-
+}
 
 func TestHelpExitsSuccessfullyWithoutInitializing(t *testing.T) {
 	for _, command := range []string{"init", "run"} {
