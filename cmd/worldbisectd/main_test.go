@@ -48,3 +48,40 @@ func TestInitWritesHashedTokenOnly(t *testing.T) {
 		t.Fatalf("config mode = %o", info.Mode().Perm())
 	}
 }
+
+
+func TestHelpExitsSuccessfullyWithoutInitializing(t *testing.T) {
+	for _, command := range []string{"init", "run"} {
+		for _, help := range []string{"-h", "--help"} {
+			t.Run(command+"/"+help, func(t *testing.T) {
+				configPath := filepath.Join(t.TempDir(), "config.json")
+				var stdout, stderr bytes.Buffer
+				if err := run([]string{command, "--config", configPath, help}, &stdout, &stderr); err != nil {
+					t.Fatal(err)
+				}
+				if !strings.Contains(stdout.String(), "Usage: worldbisectd "+command) || !strings.Contains(stdout.String(), "-config") {
+					t.Fatalf("missing command help: %q", stdout.String())
+				}
+				if stderr.Len() != 0 {
+					t.Fatalf("unexpected stderr: %q", stderr.String())
+				}
+				if _, err := os.Stat(configPath); !os.IsNotExist(err) {
+					t.Fatalf("help created configuration or stat failed: %v", err)
+				}
+			})
+		}
+	}
+	for _, help := range []string{"-h", "--help"} {
+		var stdout, stderr bytes.Buffer
+		if err := run([]string{help}, &stdout, &stderr); err != nil || !strings.Contains(stdout.String(), "usage: worldbisectd") || stderr.Len() != 0 {
+			t.Fatalf("root help %q: stdout=%q stderr=%q err=%v", help, stdout.String(), stderr.String(), err)
+		}
+	}
+}
+
+func TestInvalidDaemonFlagStillFails(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	if err := run([]string{"run", "--unknown"}, &stdout, &stderr); err == nil {
+		t.Fatal("invalid flag unexpectedly succeeded")
+	}
+}
