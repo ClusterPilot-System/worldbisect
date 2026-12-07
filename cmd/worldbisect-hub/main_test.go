@@ -30,3 +30,29 @@ func TestInitializeAndListenGuard(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestSubcommandHelpExitsSuccessfully(t *testing.T) {
+	for _, command := range []string{"init", "credential", "audit-verify", "serve"} {
+		for _, help := range []string{"-h", "--help"} {
+			t.Run(command+"/"+help, func(t *testing.T) {
+				var output, errors bytes.Buffer
+				if err := run(context.Background(), []string{command, help}, &output, &errors); err != nil {
+					t.Fatal(err)
+				}
+				if !strings.Contains(errors.String(), "Usage of "+command+":") {
+					t.Fatalf("missing subcommand help: %q", errors.String())
+				}
+				if output.Len() != 0 {
+					t.Fatalf("unexpected command output: %q", output.String())
+				}
+			})
+		}
+	}
+}
+
+func TestSubcommandInvalidFlagStillFails(t *testing.T) {
+	var output, errors bytes.Buffer
+	if err := run(context.Background(), []string{"serve", "--unknown"}, &output, &errors); err == nil {
+		t.Fatal("invalid flag unexpectedly succeeded")
+	}
+}
