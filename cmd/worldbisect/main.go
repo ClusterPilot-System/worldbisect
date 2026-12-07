@@ -64,6 +64,9 @@ func run(args []string, stdout, stderr io.Writer) error {
 		return nil
 	}
 	if args[0] == "--help" || args[0] == "-h" {
+		if len(args) != 1 {
+			return errors.New("global help does not accept positional arguments")
+		}
 		fmt.Fprint(stdout, usageText)
 		return nil
 	}
@@ -71,6 +74,9 @@ func run(args []string, stdout, stderr io.Writer) error {
 		return writeCommandHelp(args[0], stdout)
 	}
 	if args[0] == "help" {
+		if len(args) > 2 {
+			return errors.New("help accepts at most one command")
+		}
 		if len(args) == 1 {
 			fmt.Fprint(stdout, usageText)
 			return nil
@@ -100,6 +106,9 @@ func run(args []string, stdout, stderr io.Writer) error {
 	case "serve":
 		return runServe(args[1:], stdout, stderr)
 	case "version", "--version", "-version":
+		if len(args) != 1 {
+			return errors.New("version does not accept positional arguments")
+		}
 		fmt.Fprintln(stdout, version.String())
 		return nil
 	default:
