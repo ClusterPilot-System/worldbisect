@@ -66,6 +66,9 @@ func runInit(args []string, stdout io.Writer) error {
 		}
 		return err
 	}
+	if set.NArg() != 0 {
+		return errors.New("init does not accept positional arguments")
+	}
 	if _, err := os.Stat(*configPath); err == nil && !*force {
 		return fmt.Errorf("configuration already exists: %s", *configPath)
 	}
@@ -115,6 +118,9 @@ func runServer(args []string, stdout, stderr io.Writer) error {
 			return nil
 		}
 		return err
+	}
+	if set.NArg() != 0 {
+		return errors.New("run does not accept positional arguments")
 	}
 	cfg, err := config.Load(*configPath)
 	if err != nil {
