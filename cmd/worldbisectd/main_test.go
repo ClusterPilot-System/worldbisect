@@ -84,3 +84,31 @@ func TestInvalidDaemonFlagStillFails(t *testing.T) {
 		t.Fatal("invalid flag unexpectedly succeeded")
 	}
 }
+
+func TestDaemonRejectsPositionalArgumentsBeforeSideEffects(t *testing.T) {
+	for _, command := range []string{"init", "run"} {
+		t.Run(command, func(t *testing.T) {
+			root := t.TempDir()
+			configPath := filepath.Join(root, "config.json")
+			dataDir := filepath.Join(root, "data")
+			var stdout, stderr bytes.Buffer
+			args := []string{command, "--config", configPath}
+			if command == "init" {
+				args = append(args, "--data-dir", dataDir)
+			}
+			args = append(args, "unexpected")
+			err := run(args, &stdout, &stderr)
+			if err == nil || !strings.Contains(err.Error(), "does not accept positional arguments") {
+				t.Fatalf("unexpected result: stdout=%q stderr=%q err=%v", stdout.String(), stderr.String(), err)
+			}
+			if stdout.Len() != 0 || stderr.Len() != 0 {
+				t.Fatalf("output before rejecting arguments: stdout=%q stderr=%q", stdout.String(), stderr.String())
+			}
+			for _, path := range []string{configPath, dataDir} {
+				if _, err := os.Stat(path); !os.IsNotExist(err) {
+					t.Fatalf("unexpected side effect at %s: %v", path, err)
+				}
+			}
+		})
+	}
+}
