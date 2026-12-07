@@ -116,16 +116,45 @@ func writeCommandHelp(command string, stdout io.Writer) error {
 		fmt.Fprintln(stdout, "  --workspace PATH       workspace root (default: current directory)")
 	case "compare":
 		fmt.Fprintln(stdout, "Usage: worldbisect compare [options] -- command [args...]")
-		fmt.Fprintln(stdout, "  --format text|json|junit|sarif")
+		fmt.Fprintln(stdout, "  --good ID --bad ID      capture IDs or bundles to compare")
+		fmt.Fprintln(stdout, "  --format text|markdown|json|junit|sarif")
 		fmt.Fprintln(stdout, "  --fail-on never|proven|supported|correlated|any")
 	case "explain":
 		fmt.Fprintln(stdout, "Usage: worldbisect explain [options] <analysis-id>")
+		fmt.Fprintln(stdout, "  --format text|markdown|json|junit|sarif")
+		fmt.Fprintln(stdout, "  --fail-on never|proven|supported|correlated|any")
+	case "export":
+		fmt.Fprintln(stdout, "Usage: worldbisect export --output PATH <entity-id>")
+		fmt.Fprintln(stdout, "       worldbisect export --analysis ID [--preview | --output PATH --confirm]")
+		fmt.Fprintln(stdout, "  --output PATH          required capture bundle output")
+		fmt.Fprintln(stdout, "  --analysis ID          export a redacted diagnostic handoff instead")
+		fmt.Fprintln(stdout, "  --preview              show redaction preview without writing a handoff")
+		fmt.Fprintln(stdout, "  --confirm              confirm handoff after reviewing the preview")
+	case "handoff":
+		fmt.Fprintln(stdout, "Usage: worldbisect handoff [options] --analysis <analysis-id>")
+		fmt.Fprintln(stdout, "  --preview              show redaction preview; --output may be omitted")
+		fmt.Fprintln(stdout, "  --output PATH --confirm  write a reviewed diagnostic handoff")
+	case "import":
+		fmt.Fprintln(stdout, "Usage: worldbisect import [options] <bundle.wcap|bundle.wdiag>")
+		fmt.Fprintln(stdout, "  --certificate-output PATH  save an imported diagnostic certificate")
+	case "verify":
+		fmt.Fprintln(stdout, "Usage: worldbisect verify [options] <certificate.json>")
+		fmt.Fprintln(stdout, "  --public-key PATH      public key for certificate verification")
+	case "audit":
+		fmt.Fprintln(stdout, "Usage: worldbisect audit [options]")
+		fmt.Fprintln(stdout, "  --store PATH           store directory to verify")
 	case "doctor":
 		fmt.Fprintln(stdout, "Usage: worldbisect doctor [options]")
+		fmt.Fprintln(stdout, "  --store PATH           store directory to inspect")
+	case "serve":
+		fmt.Fprintln(stdout, "Usage: worldbisect serve [options]")
+		fmt.Fprintln(stdout, "  --config PATH          configuration file")
+		fmt.Fprintln(stdout, "  --listen ADDRESS       listen address override")
+		fmt.Fprintln(stdout, "  --store PATH           store directory without --config")
 	case "version":
 		fmt.Fprintln(stdout, "Usage: worldbisect version")
 	default:
-		fmt.Fprint(stdout, usageText)
+		return fmt.Errorf("unknown command %q", command)
 	}
 	return nil
 }
@@ -177,8 +206,14 @@ func runCapture(args []string, stdout io.Writer) error {
 	if err := set.Parse(flags); err != nil {
 		return err
 	}
+	if set.NArg() != 0 {
+		return errors.New("capture does not accept positional arguments before --")
+	}
 	if *traceMode != "auto" && *traceMode != "on" && *traceMode != "off" {
 		return fmt.Errorf("unsupported --trace value %q (use auto, on, or off)", *traceMode)
+	}
+	if *format != "text" && *format != "json" {
+		return fmt.Errorf("unsupported capture format %q (use text or json)", *format)
 	}
 	root, err := filepath.Abs(*workspace)
 	if err != nil {
@@ -250,6 +285,12 @@ func runCompare(args []string, stdout, stderr io.Writer) error {
 	bundleURL := set.String("bundle-url", "", "stable URL for the diagnostic bundle")
 	failOn := set.String("fail-on", "never", "exit 1 for never, proven, supported, correlated, or any")
 	if err := set.Parse(flags); err != nil {
+		return err
+	}
+	if set.NArg() != 0 {
+		return errors.New("compare does not accept positional arguments before --")
+	}
+	if err := validateAnalysisOutput(*format, *failOn); err != nil {
 		return err
 	}
 	if *good == "" || *bad == "" {
@@ -335,6 +376,9 @@ func runExplain(args []string, stdout io.Writer) error {
 	if set.NArg() != 1 {
 		return errors.New("analysis ID is required")
 	}
+	if err := validateAnalysisOutput(*format, *failOn); err != nil {
+		return err
+	}
 	dataStore, err := openStore(*storePath)
 	if err != nil {
 		return err
@@ -346,12 +390,25 @@ func runExplain(args []string, stdout io.Writer) error {
 	return finishAnalysis(stdout, analysis, *format, report.OutputLinks{ReportURL: *reportURL, BundleURL: *bundleURL}, *failOn)
 }
 
+func validateAnalysisOutput(format, failOn string) error {
+	switch format {
+	case "text", "markdown", "json", "junit", "sarif":
+	default:
+		return fmt.Errorf("unsupported analysis format %q (use text, markdown, json, junit, or sarif)", format)
+	}
+	_, err := report.ShouldFail(model.StatusUnproven, failOn)
+	return err
+}
+
 func finishAnalysis(stdout io.Writer, analysis *model.Analysis, format string, links report.OutputLinks, failOn string) error {
-	if err := writeAnalysis(stdout, analysis, format, links); err != nil {
+	if err := validateAnalysisOutput(format, failOn); err != nil {
 		return err
 	}
 	fails, err := report.ShouldFail(analysis.Status, failOn)
 	if err != nil {
+		return err
+	}
+	if err := writeAnalysis(stdout, analysis, format, links); err != nil {
 		return err
 	}
 	if fails {
@@ -539,6 +596,9 @@ func runAudit(args []string, stdout io.Writer) error {
 	if err := set.Parse(args); err != nil {
 		return err
 	}
+	if set.NArg() != 0 {
+		return errors.New("audit does not accept positional arguments")
+	}
 	dataStore, err := openStore(*storePath)
 	if err != nil {
 		return err
@@ -556,6 +616,9 @@ func runDoctor(args []string, stdout io.Writer) error {
 	storePath := set.String("store", defaultStore(), "store directory")
 	if err := set.Parse(args); err != nil {
 		return err
+	}
+	if set.NArg() != 0 {
+		return errors.New("doctor does not accept positional arguments")
 	}
 	checks := []map[string]any{
 		{"name": "platform", "ok": runtime.GOOS == "linux", "value": runtime.GOOS + "/" + runtime.GOARCH},
@@ -595,6 +658,9 @@ func runServe(args []string, stdout, stderr io.Writer) error {
 	storePath := set.String("store", defaultStore(), "store directory")
 	if err := set.Parse(args); err != nil {
 		return err
+	}
+	if set.NArg() != 0 {
+		return errors.New("serve does not accept positional arguments")
 	}
 	cfg := config.Default()
 	if *configPath != "" {
