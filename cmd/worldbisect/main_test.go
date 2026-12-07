@@ -164,6 +164,25 @@ func TestHelpRejectsUnknownCommand(t *testing.T) {
 	}
 }
 
+func TestHelpAndVersionRejectUnexpectedArguments(t *testing.T) {
+	for _, arguments := range [][]string{
+		{"--help", "unexpected"},
+		{"-h", "unexpected"},
+		{"help", "capture", "unexpected"},
+		{"version", "unexpected"},
+		{"--version", "unexpected"},
+		{"-version", "unexpected"},
+	} {
+		var stdout, stderr bytes.Buffer
+		if err := run(arguments, &stdout, &stderr); err == nil {
+			t.Errorf("%v accepted an unexpected argument", arguments)
+		}
+		if stdout.Len() != 0 || stderr.Len() != 0 {
+			t.Errorf("%v wrote output before rejecting arguments: stdout=%q stderr=%q", arguments, stdout.String(), stderr.String())
+		}
+	}
+}
+
 func TestHelpAliasesPrintUsage(t *testing.T) {
 	for _, arguments := range [][]string{{"--help"}, {"-h"}, {"help", "capture"}, {"capture", "--help"}} {
 		var output bytes.Buffer
