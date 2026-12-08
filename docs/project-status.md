@@ -1,7 +1,7 @@
 # Project status and next steps
 
 This is a maintained, evidence-linked snapshot of the public project as of
-2026-12-07. A passing PR check is not a merged change, and the source-built
+2026-12-08. A passing PR check is not a merged change, and the source-built
 team hub preview is not a managed SaaS launch.
 
 | Area | Available or verified | Next evidence needed |
@@ -18,7 +18,13 @@ team hub preview is not a managed SaaS launch.
 
 GitHub reports 3 stars (unchanged from the last recorded 3); this is not attributed to any single contribution. A [technical CI-bisect response](https://github.com/MaheshKok/IntelliGit/issues/453#issuecomment-7474693216) was published with WorldBisect affiliation and concrete ambiguity tests; no reply or adoption is claimed. [reviewdog #2821](https://github.com/reviewdog/reviewdog/issues/2821) was closed by its maintainer in favor of [PR #2881](https://github.com/reviewdog/reviewdog/pull/2881); no new reply since then. A [Dagda performance-budget discussion](https://github.com/dagda-framework/dagda/issues/172#issuecomment-7477187578) received a technical response disclosing WorldBisect affiliation, distinguishing budget alarms from first-bad-commit claims, and proposing same-runner endpoint confirmation plus an inconclusive outcome for noisy midpoints. No reply or adoption is claimed. A [GitHub Actions runner-fingerprint discussion](https://github.com/orgs/community/discussions/214139#discussioncomment-20211166) received a technical response from a disclosed WorldBisect maintainer on replay provenance and why mismatched runners remain inconclusive. No reply or adoption is claimed. Next outreach should answer a new, directly relevant question rather than repeat a project pitch.
 
+## Run update (2026-12-08)
 
+- Product: [PR #108](https://github.com/ClusterPilot-System/worldbisect/pull/108) merged after all required checks passed. The Hub CLI now rejects surplus operands after global `--help`/`-h`, with regression coverage.
+- GitHub publication: [Discussion #109](https://github.com/ClusterPilot-System/worldbisect/discussions/109) explains three non-reproduction outcomes and their practical next checks. No adoption or star impact is inferred.
+- Community: [c8y-ui-agent issue #31](https://github.com/Cumulocity-IoT/c8y-ui-agent/issues/31#issuecomment-7499032633) has our technical flakiness note; no maintainer response yet. [reviewdog issue #2821](https://github.com/reviewdog/reviewdog/issues/2821) remains closed without a new reply.
+- Stars: 3, unchanged from the last recorded check. [PR #107](https://github.com/ClusterPilot-System/worldbisect/pull/107) was closed without merge because earlier commits failed the verified-signature gate; this verified replacement is [PR #110](https://github.com/ClusterPilot-System/worldbisect/pull/110).
+- Next product step: review outstanding functional PRs and their checks; next community step: answer substantive feedback or find a new, relevant GitHub discussion without repeating previous outreach.
 
 ## Working rule
 
