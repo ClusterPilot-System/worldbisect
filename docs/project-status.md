@@ -26,6 +26,13 @@ GitHub reports 3 stars (unchanged from the last recorded 3); this is not attribu
 - Stars: 3, unchanged from the last recorded check. [PR #107](https://github.com/ClusterPilot-System/worldbisect/pull/107) was closed without merge because earlier commits failed the verified-signature gate; this verified replacement is [PR #110](https://github.com/ClusterPilot-System/worldbisect/pull/110).
 - Next product step: review outstanding functional PRs and their checks; next community step: answer substantive feedback or find a new, relevant GitHub discussion without repeating previous outreach.
 
+## Run update (2026-12-08, later)
+
+- Product: [PR #111](https://github.com/ClusterPilot-System/worldbisect/pull/111) merged after CI, CodeQL, baseline demo and real-workload integrations passed. Hub subcommands now reject trailing operands after `-h` or `--help`; eight regression cases cover both forms across four commands. This is source on `main`, not a tagged release.
+- Status: [PR #110](https://github.com/ClusterPilot-System/worldbisect/pull/110) merged with verified commits and passing checks. Stars remain at 3; no observed adoption or causal star attribution.
+- Community: no new replies on [reviewdog #2821](https://github.com/reviewdog/reviewdog/issues/2821) or [c8y-ui-agent #31](https://github.com/Cumulocity-IoT/c8y-ui-agent/issues/31#issuecomment-7499032633). A relevant reply to [mobile-control #99](https://github.com/jkzh40/mobile-control/issues/99) was not published because the connected GitHub integration returned HTTP 403 for the write. The recent [CLI announcement #97](https://github.com/ClusterPilot-System/worldbisect/discussions/97) was not repeated. The verified public technical contribution this run is PR #111.
+- Next: independently review the outstanding functional PRs and their protection gates; seek a new, directly relevant GitHub conversation where posting is permitted.
+
 ## Working rule
 
 Treat `planned`, `proposed in a PR`, `merged`, `released`, and `observed in a
