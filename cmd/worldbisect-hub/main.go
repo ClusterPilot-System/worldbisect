@@ -45,6 +45,9 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 		configPath := flags.String("config", "hub.json", "private configuration file to create")
 		if err := flags.Parse(args[1:]); err != nil {
 			if errors.Is(err, flag.ErrHelp) {
+				if flags.NArg() != 0 {
+					return errors.New("unexpected init help arguments")
+				}
 				return nil
 			}
 			return err
@@ -69,6 +72,9 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 		expires := flags.Duration("expires-in", 30*24*time.Hour, "credential lifetime, maximum 8760h; 0 disables expiry")
 		if err := flags.Parse(args[1:]); err != nil {
 			if errors.Is(err, flag.ErrHelp) {
+				if flags.NArg() != 0 {
+					return errors.New("unexpected credential help arguments")
+				}
 				return nil
 			}
 			return err
@@ -89,6 +95,9 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 		expected := flags.String("expected-head", "", "optional externally recorded exact head SHA-256")
 		if err := flags.Parse(args[1:]); err != nil {
 			if errors.Is(err, flag.ErrHelp) {
+				if flags.NArg() != 0 {
+					return errors.New("unexpected audit-verify help arguments")
+				}
 				return nil
 			}
 			return err
@@ -111,6 +120,9 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 		allowRemote := flags.Bool("allow-remote-listen", false, "explicitly allow a non-loopback listener behind a trusted TLS reverse proxy")
 		if err := flags.Parse(args[1:]); err != nil {
 			if errors.Is(err, flag.ErrHelp) {
+				if flags.NArg() != 0 {
+					return errors.New("unexpected serve help arguments")
+				}
 				return nil
 			}
 			return err
