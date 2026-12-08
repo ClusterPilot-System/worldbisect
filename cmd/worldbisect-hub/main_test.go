@@ -50,6 +50,23 @@ func TestSubcommandHelpExitsSuccessfully(t *testing.T) {
 	}
 }
 
+func TestSubcommandHelpRejectsTrailingArguments(t *testing.T) {
+	for _, command := range []string{"init", "credential", "audit-verify", "serve"} {
+		for _, help := range []string{"-h", "--help"} {
+			t.Run(command+"/"+help, func(t *testing.T) {
+				var output, errors bytes.Buffer
+				err := run(context.Background(), []string{command, help, "unexpected"}, &output, &errors)
+				if err == nil || !strings.Contains(err.Error(), "unexpected "+command+" help arguments") {
+					t.Fatalf("expected trailing help argument error, got %v", err)
+				}
+				if output.Len() != 0 {
+					t.Fatalf("unexpected command output: %q", output.String())
+				}
+			})
+		}
+	}
+}
+
 func TestSubcommandInvalidFlagStillFails(t *testing.T) {
 	var output, errors bytes.Buffer
 	if err := run(context.Background(), []string{"serve", "--unknown"}, &output, &errors); err == nil {
