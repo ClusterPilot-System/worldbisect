@@ -56,3 +56,18 @@ func TestSubcommandInvalidFlagStillFails(t *testing.T) {
 		t.Fatal("invalid flag unexpectedly succeeded")
 	}
 }
+
+func TestGlobalHelpRejectsUnexpectedArguments(t *testing.T) {
+	for _, help := range []string{"-h", "--help"} {
+		t.Run(help, func(t *testing.T) {
+			var output, errors bytes.Buffer
+			err := run(context.Background(), []string{help, "unexpected"}, &output, &errors)
+			if err == nil || !strings.Contains(err.Error(), "unexpected help arguments") {
+				t.Fatalf("expected help argument error, got %v", err)
+			}
+			if output.Len() != 0 || errors.Len() != 0 {
+				t.Fatalf("unexpected output before validation: stdout=%q stderr=%q", output.String(), errors.String())
+			}
+		})
+	}
+}
