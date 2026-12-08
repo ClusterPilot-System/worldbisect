@@ -21,7 +21,7 @@ require_input() {
 require_input INPUT_COMMAND "${INPUT_COMMAND-}"
 require_input INPUT_GOOD_WORKSPACE "${INPUT_GOOD_WORKSPACE-}"
 require_input INPUT_BAD_WORKSPACE "${INPUT_BAD_WORKSPACE-}"
-read -r -a command_args <<< "$INPUT_COMMAND"
+IFS=$' \t\n' read -r -d '' -a command_args < <(printf '%s\0' "$INPUT_COMMAND")
 (( ${#command_args[@]} > 0 )) || fail 'command must contain an executable'
 
 case "${INPUT_FAIL_ON:-never}" in

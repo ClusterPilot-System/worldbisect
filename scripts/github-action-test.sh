@@ -35,6 +35,9 @@ import (
 )
 
 func main() {
+	if os.Getenv("EXPECT_ARG") == "1" && (len(os.Args) != 2 || os.Args[1] != "--check-argument") {
+		os.Exit(2)
+	}
 	content, err := os.ReadFile("config.txt")
 	if err != nil || strings.TrimSpace(string(content)) != "mode=good" {
 		os.Exit(1)
@@ -51,7 +54,7 @@ run_action() {
   GITHUB_OUTPUT="$output_dir/outputs" \
   WORLD_BISECT_OUTPUT_DIR="$output_dir" \
   WORLDBISECT_BINARY="$binary" \
-  INPUT_COMMAND="$tmp/check" \
+  INPUT_COMMAND="${INPUT_COMMAND_TEST:-$tmp/check}" \
   INPUT_GOOD_WORKSPACE=good \
   INPUT_BAD_WORKSPACE=bad \
   INPUT_SHA256="$sha256" \
@@ -66,6 +69,9 @@ INPUT_SHA256_TEST='' run_action never "$tmp/no-sha256"
 grep -q '^status=PROVEN$' "$tmp/no-sha256/outputs"
 grep -q "^junit-path=$tmp/no-sha256/artifacts/report.junit.xml$" "$tmp/no-sha256/outputs"
 grep -q "^sarif-path=$tmp/no-sha256/artifacts/report.sarif$" "$tmp/no-sha256/outputs"
+
+EXPECT_ARG=1 INPUT_COMMAND_TEST="$tmp/check"$'\n  --check-argument' run_action never "$tmp/multiline-command"
+grep -q '^status=PROVEN$' "$tmp/multiline-command/outputs"
 
 run_action never "$tmp/pass"
 test -s "$tmp/pass/artifacts/report.md"
